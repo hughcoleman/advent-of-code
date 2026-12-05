@@ -54,8 +54,8 @@ def get_input(year, day, invalidate_cached_input=False):
     ).resolve()
 
     if not fp.is_file() or invalidate_cached_input:
-        # Wait until after midnight, eastern. We don't want to spam the
-        # servers before the puzzle unlocks!
+        # Wait until after midnight, eastern. We don't want to spam the servers before the puzzle
+        # unlocks!
         waiting = 0
         while True:
             est = datetime.timezone(datetime.timedelta(hours=-5))
@@ -66,8 +66,7 @@ def get_input(year, day, invalidate_cached_input=False):
             if delta < datetime.timedelta(seconds=0):
                 break
 
-            # Determine the time remaining until unlock, and display a
-            # formatted countdown timer.
+            # Determine the time remaining until unlock, and display a formatted countdown timer.
 
             d = delta.days
             h = (delta.seconds // 3600) % 24
@@ -92,8 +91,7 @@ def get_input(year, day, invalidate_cached_input=False):
 
         print(PREFIX_INFO, "Downloading input from adventofcode.com...")
 
-        # Read the session token from an environment variable, or, from
-        # a secret file.
+        # Read the session token from an environment variable, or, from a secret file.
         _token = os.environ.get("AOC_TOKEN")
         if not _token:
             token_fps = [
@@ -128,8 +126,8 @@ def get_input(year, day, invalidate_cached_input=False):
         )
 
         assert response.status_code == 200
-        _token = None # just a precaution
-        
+        _token = None # just a precaution, not necessary
+
         # Cache the input.
         fp.parent.mkdir(parents=True, exist_ok=True)
         with fp.open(mode="wb") as fh:
@@ -143,9 +141,8 @@ def get_input(year, day, invalidate_cached_input=False):
 def run(fp, invalidate_cached_input=False, test=False, timeout=10):
     """ Run script `fp`. """
 
-    # Determine the year and day associated with this script. This information
-    # is (should be) embedded in the """ docstring """ of the script, on line
-    # 2.
+    # Determine the year and day associated with this script. This information is (should be)
+    # embedded in the """ docstring """ of the script, on line 2.
     with fp.open(mode="r") as fh:
         fh.readline() # ignore the shebang; the docstring is on line 2.
         ln = fh.readline().strip()
@@ -159,8 +156,8 @@ def run(fp, invalidate_cached_input=False, test=False, timeout=10):
                 name = None
 
         except:
-            # If we can't extract the year and day from the docstring, attempt
-            # to infer the year and day from the path to `fp`.
+            # If we can't extract the year and day from the docstring, attempt to infer the year and
+            # day from the path to `fp`.
             year, day = re.fullmatch(
                 r".*[aA].*[oO].*[cC].*\b(\d\d\d\d)\b.*\b(\d\d)\b.*",
                 str(
@@ -176,7 +173,7 @@ def run(fp, invalidate_cached_input=False, test=False, timeout=10):
 
         finally:
             year = int(year); assert 2015 <= year
-            day  = int(day ); assert 1 <= day <= 25
+            day  = int(day ); assert 1 <= day <= 25 # FIXME: 12, since 2025
 
     # Print a little header.
     print(
