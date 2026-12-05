@@ -34,8 +34,23 @@ print("Part 1:", sum(
     ft.reduce(lambda S, _:
                 { m for n in S for m in button_presses(n) },
               range(3),
-              {0})
+              { 0 })
 ))
 print("Part 2:", sum(
-    fix_pt(lambda S: S | { m for n in S for m in button_presses(n) if m < 10000 }, {0})
+    fix_pt(lambda S:
+             S | { m for n in S for m in button_presses(n) if m < 10000 },
+           { 0 })
 ))
+
+# Alternatively, one can express Part 2 using a mutation-free breadth-first search like so. This is
+# /very/ slighly more efficient since it does not redundantly explore paths, but the cost is
+# negligible. (This is likely easier to understand, but, in my opinion, the previous solution is
+# easier to understand since its state is only "one-dimensional".)
+if False:
+    step = lambda S, H: (
+        S | (H0 := { m for n in H for m in button_presses(n) if m < 10000 } - S),
+        H0,
+    )
+    iterate = lambda f, x: it.accumulate(it.repeat(f), lambda acc, f: f(*acc), initial=x)
+    #                                                             note: ^
+    print("Part 2:", sum(next(S for S, H in iterate(step, (set(), {0})) if not H)))
