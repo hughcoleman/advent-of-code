@@ -20,7 +20,17 @@ for instruction in instructions:
             assert False
 
 assert s.check() == z3.sat
-
 m = s.model()
-print("Part 1:", ",".join(m[v].as_string() for v in P("SHOVEL")))
-print("Part 2:", ",".join(m[v].as_string() for v in P("X")     ))
+
+for i, name in enumerate(("SHOVEL", "X"), 1):
+    x, y = (m[v].as_long() for v in P(name))
+
+    # This isn't strictly necessary to solve the puzzle, but let's assert that the problem is
+    # well-defined; ie. that the locations of SHOVEL and X are uniquely determined despite several
+    # dimensions of freedom in the input.
+    s.push()
+    s.add(z3.Or(p != v for p, v in zip(P(name), (x, y))))
+    assert s.check() == z3.unsat, f"There are multiple positions which could be {name}."
+    s.pop()
+
+    print(f"Part {i}:", f"{x},{y}")
