@@ -43,6 +43,8 @@ subparser_run.add_argument("--test", default=False, action="store_true",
     help="pass '--test' to the script.")
 subparser_run.add_argument("--timeout", type=int, default=10,
     help="kill script after (default: 10) seconds.")
+subparser_run.add_argument("--time", default=False, action="store_true",
+    help="print how long the script took to run.")
 
 def get_input(year, day, invalidate_cached_input=False):
     """ Fetch the input, downloading from the Advent of Code website if the
@@ -138,7 +140,7 @@ def get_input(year, day, invalidate_cached_input=False):
 
     return inp_s
 
-def run(fp, invalidate_cached_input=False, test=False, timeout=10):
+def run(fp, invalidate_cached_input=False, test=False, timeout=10, timed=False):
     """ Run script `fp`. """
 
     # Determine the year and day associated with this script. This information is (should be)
@@ -193,6 +195,7 @@ def run(fp, invalidate_cached_input=False, test=False, timeout=10):
         inp_s = sys.stdin.read().encode()
 
     try:
+        t0 = time.perf_counter()
         process = subprocess.run(
             [
                 "uv", "run", str(fp), "--test" if test else ""
@@ -201,6 +204,10 @@ def run(fp, invalidate_cached_input=False, test=False, timeout=10):
             stdout=sys.stdout, # we need to see the output!
             timeout=timeout
         )
+        t1 = time.perf_counter()
+
+        if timed:
+            print(f"(time: {round(1000 * (t1 - t0))}ms)")
     except subprocess.TimeoutExpired:
         print(PREFIX_ERR, f"Timed out! (timeout was {args.timeout}s)")
 
@@ -231,7 +238,8 @@ if __name__ == "__main__":
                 pathlib.Path.cwd() / "main.py",
                 invalidate_cached_input=args.invalidate_cached_input,
                 test=args.test,
-                timeout=args.timeout
+                timeout=args.timeout,
+                timed=args.time,
             )
 
         else:
@@ -243,7 +251,8 @@ if __name__ == "__main__":
                             fp,
                             invalidate_cached_input=args.invalidate_cached_input,
                             test=args.test,
-                            timeout=args.timeout
+                            timeout=args.timeout,
+                            timed=args.time,
                         )
                 elif p.is_file():
                     # Run script.
@@ -251,5 +260,6 @@ if __name__ == "__main__":
                         p,
                         invalidate_cached_input=args.invalidate_cached_input,
                         test=args.test,
-                        timeout=args.timeout
+                        timeout=args.timeout,
+                        timed=args.time,
                     )
